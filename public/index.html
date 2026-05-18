@@ -13,16 +13,32 @@
     padding: 20px;
     }
 
+    h1 {
+    color: #00d8ff;
+    }
+
     .movie {
     border: 1px solid #444;
-    padding: 10px;
+    padding: 15px;
     margin: 10px 0;
     border-radius: 10px;
+    background: #1c1c1c;
     }
 
     button {
     margin: 5px;
-    padding: 5px 10px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    }
+
+    .buy { background: #28a745; color: white; }
+    .delete { background: #dc3545; color: white; }
+
+    input {
+    margin: 5px;
+    padding: 5px;
     }
     </style>
 
@@ -35,14 +51,26 @@
 
     <div id="movies"></div>
 
+    <hr>
+
     <h2>➕ Agregar película</h2>
+
     <input id="title" placeholder="Título">
+    <input id="year" placeholder="Año">
+    <input id="price" placeholder="Precio">
+    <input id="genres" placeholder="Géneros (ej: Action,Drama)">
+
+    <br>
+
     <button onclick="addMovie()">Agregar</button>
 
     <script>
 
-    const USER_ID = 101; // Karla
+    const USER_ID = 101; // usuario de prueba (Karla)
 
+    // =========================
+    // CARGAR PELÍCULAS
+    // =========================
     async function loadMovies() {
     const res = await fetch("/movies");
     const data = await res.json();
@@ -56,20 +84,39 @@
 
         div.innerHTML = `
         <h3>${m.title}</h3>
-        <p>⭐ Rating: ${m.rating}</p>
-        <p>🎭 Géneros: ${m.genres.join(", ")}</p>
-        <p>💲 Precio: $${m.financials.list_price}</p>
 
-        <button onclick="buyMovie(${m._id})">🛒 Comprar</button>
-        <button onclick="deleteMovie(${m._id})">❌ Eliminar</button>
+        <p>📅 Año: ${m.year}</p>
+        <p>⏱️ Duración: ${m.runtime} min</p>
+        <p>⭐ Rating: ${m.rating}</p>
+
+        <p>🎭 Géneros: ${m.genres?.join(", ")}</p>
+
+        <p>💲 Precio: $${m.financials?.list_price}</p>
+        <p>👀 Views: ${m.stats?.views}</p>
+
+        <p>🎬 Actores:</p>
+        <ul>
+            ${(m.actors || []).map(a => `<li>${a.name} (${a.role})</li>`).join("")}
+        </ul>
+
+        <button class="buy" onclick="buyMovie(${m._id})">🛒 Comprar</button>
+        <button class="delete" onclick="deleteMovie(${m._id})">❌ Eliminar</button>
         `;
 
         container.appendChild(div);
     });
     }
 
+    // =========================
+    // AGREGAR PELÍCULA (DATOS REALES)
+    // =========================
     async function addMovie() {
     const title = document.getElementById("title").value;
+    const year = parseInt(document.getElementById("year").value);
+    const price = parseFloat(document.getElementById("price").value);
+
+    const genresInput = document.getElementById("genres").value;
+    const genres = genresInput.split(",").map(g => g.trim());
 
     await fetch("/movies", {
         method: "POST",
@@ -77,13 +124,20 @@
         body: JSON.stringify({
         _id: Date.now(),
         title,
-        year: 2024,
+        year,
         runtime: 120,
-        rating: 8,
-        genres: ["Drama"],
+        rating: 0,
+        genres,
         actors: [],
-        financials: { budget: 1000000, gross: 0, list_price: 10 },
-        stats: { views: 0, awards: [] },
+        financials: {
+            budget: 0,
+            gross: 0,
+            list_price: price
+        },
+        stats: {
+            views: 0,
+            awards: []
+        },
         audit: []
         })
     });
@@ -91,11 +145,17 @@
     loadMovies();
     }
 
+    // =========================
+    // ELIMINAR
+    // =========================
     async function deleteMovie(id) {
     await fetch(`/movies/${id}`, { method: "DELETE" });
     loadMovies();
     }
 
+    // =========================
+    // COMPRAR (CREA EN SALES)
+    // =========================
     async function buyMovie(movie_id) {
     await fetch("/buy", {
         method: "POST",
@@ -106,7 +166,9 @@
         })
     });
 
-    alert("Compra realizada");
+    alert("🎉 Compra realizada");
+
+    loadMovies();
     }
 
     </script>
