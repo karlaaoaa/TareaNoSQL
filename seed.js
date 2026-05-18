@@ -1,6 +1,6 @@
 const { MongoClient } = require("mongodb");
 
-const uri = "mongodb+srv://admin:Kaparoca05@clusterkarla.ncl29y6.mongodb.net/?appName=ClusterKarla";
+const uri = "mongodb+srv://user_movie:Movie123@clusterkarla.ncl29y6.mongodb.net/?appName=ClusterKarla";
 const client = new MongoClient(uri);
 
 async function seedDB() {

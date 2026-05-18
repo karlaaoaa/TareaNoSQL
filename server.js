@@ -7,7 +7,7 @@ app.use(express.json());
 app.use(cors());
 app.use(express.static("public"));
 
-const uri = "mongodb+srv://admin:Kaparoca05@clusterkarla.ncl29y6.mongodb.net/?appName=ClusterKarla";
+const uri = process.env.MONGO_URI;
 const client = new MongoClient(uri);
 
 let db;
@@ -75,6 +75,8 @@ app.delete("/customers/:id", async (req, res) => {
 
 // =========================
 
-app.listen(3000, () => {
-  console.log("Server corriendo en http://localhost:3000");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server corriendo en puerto ${PORT}`);
 });
