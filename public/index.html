@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieStream</title>
+</head>
+<body>
+
+<h1>Movies</h1>
+<button onclick="loadMovies()">Cargar Películas</button>
+<ul id="movies"></ul>
+
+<h2>Agregar película</h2>
+<input id="title" placeholder="Title">
+<button onclick="addMovie()">Agregar</button>
+
+<script>
+async function loadMovies() {
+  const res = await fetch("/movies");
+  const data = await res.json();
+
+  const list = document.getElementById("movies");
+  list.innerHTML = "";
+
+  data.forEach(m => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      ${m.title}
+      <button onclick="deleteMovie(${m._id})">❌</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+async function addMovie() {
+  const title = document.getElementById("title").value;
+
+  await fetch("/movies", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      _id: Date.now(),
+      title: title,
+      year: 2024,
+      runtime: 120,
+      rating: 8,
+      genres: ["Drama"],
+      actors: [],
+      financials: { budget: 1000000, gross: 0, list_price: 10 },
+      stats: { views: 0, awards: [] },
+      audit: []
+    })
+  });
+
+  loadMovies();
+}
+
+async function deleteMovie(id) {
+  await fetch(`/movies/${id}`, { method: "DELETE" });
+  loadMovies();
+}
+</script>
+
+</body>
+</html>
