@@ -74,6 +74,40 @@ app.delete("/customers/:id", async (req, res) => {
 });
 
 // =========================
+// SALES (comprar película)
+// =========================
+
+app.post("/buy", async (req, res) => {
+  const { user_id, movie_id } = req.body;
+
+  const movie = await db.collection("movie").findOne({ _id: movie_id });
+
+  if (!movie) {
+    return res.status(404).send("Movie not found");
+  }
+
+  const sale = {
+    _id: Date.now(),
+    user_id,
+    movie_id,
+    watch: {
+      date: new Date(),
+      device: "web",
+      os: "browser"
+    },
+    payment: {
+      method: "card",
+      price: movie.financials.list_price,
+      discount: 0
+    }
+  };
+
+  await db.collection("sales").insertOne(sale);
+
+  res.send("Compra realizada");
+});
+
+// =========================
 
 const PORT = process.env.PORT || 3000;
 
